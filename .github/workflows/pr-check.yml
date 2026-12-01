@@ -24,7 +24,7 @@ jobs:
           GID_CLIENT_ID: ${{ secrets.GID_CLIENT_ID }}
           GID_REVERSED_CLIENT_ID: ${{ secrets.GID_REVERSED_CLIENT_ID }}
         run: |
-          cat <<EOF > Secrets.xcconfig
+          cat <<EOF > ios/Secrets.xcconfig
           GID_CLIENT_ID = $GID_CLIENT_ID
           GID_REVERSED_CLIENT_ID = $GID_REVERSED_CLIENT_ID
           EOF
@@ -32,7 +32,7 @@ jobs:
       - name: Run tests
         run: |
           xcodebuild test \
-            -project ExportSchedule.xcodeproj \
+            -project ios/ExportSchedule.xcodeproj \
             -scheme ExportSchedule \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             -testLanguage ja -testRegion JP
@@ -52,8 +52,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          BASE_VERSION=$(git show "origin/${BASE_REF}:ExportSchedule.xcodeproj/project.pbxproj" | grep -m1 'MARKETING_VERSION' | sed -E 's/.*= (.*);/\1/')
-          HEAD_VERSION=$(grep -m1 'MARKETING_VERSION' ExportSchedule.xcodeproj/project.pbxproj | sed -E 's/.*= (.*);/\1/')
+          BASE_VERSION=$(git show "origin/${BASE_REF}:ios/ExportSchedule.xcodeproj/project.pbxproj" | grep -m1 'MARKETING_VERSION' | sed -E 's/.*= (.*);/\1/')
+          HEAD_VERSION=$(grep -m1 'MARKETING_VERSION' ios/ExportSchedule.xcodeproj/project.pbxproj | sed -E 's/.*= (.*);/\1/')
 
           if [ "$BASE_VERSION" = "$HEAD_VERSION" ]; then
             echo "::error::MARKETING_VERSION が更新されていません (現在: ${HEAD_VERSION})"
@@ -63,7 +63,7 @@ jobs:
 
           CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
 
-          for notes in fastlane/metadata/*/release_notes.txt; do
+          for notes in ios/fastlane/metadata/*/release_notes.txt; do
             if echo "$CHANGED_FILES" | grep -qx "$notes"; then
               echo "${notes} が更新されています"
             else

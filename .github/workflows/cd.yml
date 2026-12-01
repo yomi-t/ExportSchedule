@@ -3,6 +3,9 @@ name: CD
 on:
   push:
     branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/cd.yml'
 
 jobs:
   release:
@@ -20,10 +23,11 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
+          working-directory: ios
           
       - name: Create Secrets.xcconfig
         run: |
-          cat << EOF > Secrets.xcconfig
+          cat << EOF > ios/Secrets.xcconfig
           GID_CLIENT_ID = ${{ secrets.GID_CLIENT_ID }}
           GID_REVERSED_CLIENT_ID = ${{ secrets.GID_REVERSED_CLIENT_ID }}
           EOF
@@ -36,4 +40,5 @@ jobs:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
           MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+        working-directory: ios
         run: bundle exec fastlane release
