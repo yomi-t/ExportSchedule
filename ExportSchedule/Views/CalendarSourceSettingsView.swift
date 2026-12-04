@@ -18,6 +18,11 @@ struct CalendarSourceSettingsView: View {
         }
     }
 
+    /// 現在選択中の祝日判定国の現地語表示名。
+    private var holidayCountryName: String {
+        Locale.current.localizedString(forRegionCode: viewModel.holidayCountryCode) ?? viewModel.holidayCountryCode
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -31,6 +36,20 @@ struct CalendarSourceSettingsView: View {
                         .pickerStyle(.automatic)
                         .tint(.primary)
                         .labelsHidden()
+                    }
+
+                    AppSection("settings.holidayCountry.title") {
+                        NavigationLink {
+                            HolidayCountryPickerView(selection: $viewModel.holidayCountryCode)
+                        } label: {
+                            HStack {
+                                Text("settings.holidayCountry.title")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Text(holidayCountryName)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
                     }
                 }
                 .padding(.vertical, 30)

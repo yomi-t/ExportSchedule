@@ -50,6 +50,14 @@ final class ScheduleViewModel {
         }
     }
 
+    /// 祝日を判定する国コード（ISO 3166-1 alpha-2）。変更するたびに永続化する。
+    var holidayCountryCode: String {
+        didSet {
+            guard holidayCountryCode != oldValue else { return }
+            userDefaults.set(holidayCountryCode, forKey: HolidayCountryPreference.defaultsKey)
+        }
+    }
+
     /// 初回のカレンダーソース選択が完了しているかどうか。DEBUG 画面から手動で切り替えられるように設定可能にしている。
     var hasCompletedInitialCalendarSourceSelection: Bool {
         get { userDefaults.bool(forKey: Self.hasCompletedInitialCalendarSourceSelectionKey) }
@@ -74,6 +82,7 @@ final class ScheduleViewModel {
 
     private let eventKitService: any CalendarEventProviding
     private let googleService: any CalendarEventProviding
+    private let holidayService: any HolidayProviding
     private let userDefaults: UserDefaults
     private let calculator = FreeSlotCalculator()
     private let formatter = ScheduleTextFormatter()
@@ -93,12 +102,15 @@ final class ScheduleViewModel {
 
     init(eventKitService: any CalendarEventProviding = EventKitCalendarService(),
          googleService: any CalendarEventProviding = GoogleCalendarService(),
+         holidayService: any HolidayProviding = CachingHolidayService(),
          userDefaults: UserDefaults = .standard,
          referenceDate: Date = Date()) {
         self.eventKitService = eventKitService
         self.googleService = googleService
+        self.holidayService = holidayService
         self.userDefaults = userDefaults
         self.settings = FreeSlotSettings.makeDefault(referenceDate: referenceDate)
+        self.holidayCountryCode = HolidayCountryPreference.resolve(userDefaults: userDefaults)
 
         let resolvedSource: CalendarSource
         if let savedRawValue = userDefaults.string(forKey: Self.calendarSourceDefaultsKey),
@@ -143,10 +155,25 @@ final class ScheduleViewModel {
             let fetchEnd = calendar.date(byAdding: .day, value: 1, to: endDay) ?? settings.rangeEnd
             let busy = try await activeService.busyIntervals(from: fetchStart, to: fetchEnd, timeZone: calendar.timeZone)
 
+            // 2.5. 祝日取得（除外設定時のみ）。
+            var holidays: Set<Date> = []
+            if settings.excludeHolidays {
+                do {
+                    holidays = try await holidayService.publicHolidays(from: settings.rangeStart,
+                                                                       to: settings.rangeEnd,
+                                                                       calendar: calendar,
+                                                                       countryCode: holidayCountryCode)
+                } catch {
+                    errorMessage = String(format: String(localized: "error.holiday.fetchFailed"), error.localizedDescription)
+                    return
+                }
+            }
+
             // 3. 日別スケジュールを計算 → 空き状況を導出 → 整形。
             let schedules = calculator.computeDaySchedules(busyIntervals: busy,
                                                            settings: settings,
-                                                           calendar: calendar)
+                                                           calendar: calendar,
+                                                           holidays: holidays)
 
             daySchedules = schedules
             displayCalendar = calendar

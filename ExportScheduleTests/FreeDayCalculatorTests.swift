@@ -16,8 +16,11 @@ struct FreeDayCalculatorTests {
 
     private func settings(start: Date, end: Date,
                           window: WorkingHours = WorkingHours(start: TimeOfDay(hour: 10, minute: 0),
-                                                              end: TimeOfDay(hour: 18, minute: 0))) -> FreeDaySettings {
-        FreeDaySettings(rangeStart: start, rangeEnd: end, timeWindow: window, timeZoneIdentifier: "Asia/Tokyo")
+                                                              end: TimeOfDay(hour: 18, minute: 0)),
+                          weekly: WeeklyWorkingHours? = nil) -> FreeDaySettings {
+        FreeDaySettings(rangeStart: start, rangeEnd: end,
+                        weeklyWorkingHours: weekly ?? .everyDay(window),
+                        timeZoneIdentifier: "Asia/Tokyo")
     }
 
     @Test func dayWithNoEventsIsFullyFree() {
@@ -73,13 +76,37 @@ struct FreeDayCalculatorTests {
     }
 
     @Test func weekendDaysAreIncludedUnlikeFreeSlotMode() {
-        // 2026-06-13(土)・14(日) も、空いてる日モードでは曜日を問わず判定対象になる。
+        // 2026-06-13(土)・14(日) も、デフォルト(全曜日有効)の空いてる日モードでは曜日を問わず判定対象になる。
         let start = TestSupport.date(2026, 6, 13)
         let end = TestSupport.date(2026, 6, 14)
         let result = calculator.computeFreeDays(busyIntervals: [],
                                                 settings: settings(start: start, end: end),
                                                 calendar: calendar)
         #expect(result == [TestSupport.date(2026, 6, 13), TestSupport.date(2026, 6, 14)])
+    }
+
+    @Test func disabledWeekdayIsExcludedFromFreeDays() {
+        // 2026-06-13(土)・14(日) のうち、土曜(weekday 7)を無効化すると日曜のみが判定対象として残る。
+        let start = TestSupport.date(2026, 6, 13)
+        let end = TestSupport.date(2026, 6, 14)
+        var hoursByWeekday = WeeklyWorkingHours.everyDay(WorkingHours(start: TimeOfDay(hour: 10, minute: 0),
+                                                                       end: TimeOfDay(hour: 18, minute: 0))).hoursByWeekday
+        hoursByWeekday[7] = nil
+        let weekly = WeeklyWorkingHours(hoursByWeekday: hoursByWeekday)
+        let result = calculator.computeFreeDays(busyIntervals: [],
+                                                settings: settings(start: start, end: end, weekly: weekly),
+                                                calendar: calendar)
+        #expect(result == [TestSupport.date(2026, 6, 14)])
+    }
+
+    @Test func holidayIsExcludedFromFreeDaysWhenPassed() {
+        // 2026-06-15は予定なしなので通常は空いてる日だが、祝日として渡すと除外される。
+        let day = TestSupport.date(2026, 6, 15)
+        let result = calculator.computeFreeDays(busyIntervals: [],
+                                                settings: settings(start: day, end: day),
+                                                calendar: calendar,
+                                                holidays: [day])
+        #expect(result.isEmpty)
     }
 
     // MARK: - eventsByDay（カレンダーUIのドット・ポップオーバー表示用）

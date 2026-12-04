@@ -325,6 +325,40 @@
         }
       }
     },
+    "error.holiday.fetchFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to fetch holiday data: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "祝日データの取得に失敗しました: %@"
+          }
+        }
+      }
+    },
+    "error.holiday.requestFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request to the holiday data service failed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "祝日データへのリクエストに失敗しました。"
+          }
+        }
+      }
+    },
     "event.allDay" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -644,6 +678,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空きと判定する時間帯"
+          }
+        }
+      }
+    },
+    "freeDays.settings.weekdays.excludeHolidays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exclude Public Holidays"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "祝日を除外する"
+          }
+        }
+      }
+    },
+    "freeDays.settings.weekdays.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days of Week"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曜日"
           }
         }
       }
@@ -1073,6 +1141,23 @@
         }
       }
     },
+    "settings.holidayCountry.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holiday Country"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "祝日の国"
+          }
+        }
+      }
+    },
     "settings.minimumSlot.label" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1239,6 +1324,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時間帯"
+          }
+        }
+      }
+    },
+    "settings.weekdays.excludeHolidays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exclude Public Holidays"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "祝日を除外する"
           }
         }
       }
