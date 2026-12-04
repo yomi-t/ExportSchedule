@@ -11,7 +11,7 @@ description: Swift/SwiftUIコードの追加・変更、UI文字列やローカ�
 
 ## String Catalog のキー命名規則
 
-新規キーは `ExportSchedule/Localizable.xcstrings` に `ja`(原文)/`en` 両方を手動追加する(`defaultValue:` は使わない)。
+新規キーは `ios/ExportSchedule/Localizable.xcstrings` に `ja`(原文)/`en` 両方を手動追加する(`defaultValue:` は使わない)。
 
 **キーは例外なく `画面(またはドメイン).機能.要素` のドット区切りの記号的な形式にする。日本語原文をキーにしない。** 画面固有なら画面名(`settings.*`, `output.*`, `preview.*`, `action.*`, `content.*`)、複数画面で共有するなら横断ドメイン名(`weekday.*`, `error.*`, `event.*`)をトップレベルにする。
 

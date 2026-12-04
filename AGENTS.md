@@ -2,18 +2,26 @@
 
 ExportSchedule プロジェクトで作業する AI コーディングアシスタント(Claude Code, Codex CLI, Cursor など)向けの規約ドキュメントです。人間の開発者にも同様に適用されます。
 
+## リポジトリ構成
+
+- `ios/` — iOS アプリ一式(`ExportSchedule.xcodeproj`, `ExportSchedule/`, `ExportScheduleTests/`, `fastlane/`, `Gemfile`, `Secrets.xcconfig`)。fastlane・bundler のコマンドは `ios/` で実行する。
+- `docs/` — 要件・QA・実装計画などのドキュメント。
+- `.github/` — CI/CD(`ios/**` の変更で CD が動く)。
+
+以下の `ExportSchedule/` 等のパスは、特記がなければ `ios/` からの相対パス。
+
 ## プロジェクト概要
 
 カレンダーの空き時間を抽出してテキストとして出力する iOS ユーティリティアプリです。
 
 - SwiftUI 製、iOS 26.0+
-- `ExportSchedule.xcodeproj` 単体構成(ワークスペースなし)
+- `ios/ExportSchedule.xcodeproj` 単体構成(ワークスペースなし)
 - Bundle ID: `com.taiga.ito.ExportSchedule`
 - Swift Package Manager 依存: `GoogleSignIn-iOS`(Google カレンダー連携の認証用)
 
 ## アーキテクチャ
 
-`ExportSchedule/` 配下は責務ごとにレイヤー分割されています。新しいコードは既存の層に沿って配置してください。
+`ios/ExportSchedule/` 配下は責務ごとにレイヤー分割されています。新しいコードは既存の層に沿って配置してください。
 
 - **`Models/`** — `Codable, Sendable, Hashable` を実装した素のデータ構造。ロジックを持たせない。
 - **`Logic/`** — EventKit など外部依存を一切持たない純粋関数群。Foundation のみで完結させ、テスト容易性を保つ。
@@ -31,18 +39,18 @@ ExportSchedule プロジェクトで作業する AI コーディングアシス�
 
 ## ビルド・テスト
 
-- プロジェクト: `ExportSchedule.xcodeproj` / スキーム: `ExportSchedule`
-- ビルド: `xcodebuild build -project ExportSchedule.xcodeproj -scheme ExportSchedule ...`
-- テスト: `xcodebuild test -project ExportSchedule.xcodeproj -scheme ExportSchedule ...`
+- プロジェクト: `ios/ExportSchedule.xcodeproj` / スキーム: `ExportSchedule`
+- ビルド: `xcodebuild build -project ios/ExportSchedule.xcodeproj -scheme ExportSchedule ...`
+- テスト: `xcodebuild test -project ios/ExportSchedule.xcodeproj -scheme ExportSchedule ...`
 - `ExportScheduleTests` は **Swift Testing**(`import Testing`, `@Test`, `#expect`)を使用する。`XCTest` ではない。`TestSupport.swift` に Asia/Tokyo 固定の `Calendar` 等の共通ヘルパーがあるので、日時に依存するテストはこれを利用して決定的にする。
 - `ExportScheduleUITests` は標準の `XCTest` テンプレートのまま。
 - **実装(コード)を変更したら、既存テストの更新または新規テストの追加が必要かどうかを必ず判断すること。** 必要であれば `ExportScheduleTests` を更新する(`FreeSlotCalculatorTests.swift` / `ScheduleTextFormatterTests.swift` の既存パターンに倣う)。テスト不要と判断した場合も、その判断が妥当か一度立ち止まって確認する。
 
 ## String Catalog / ローカライズ規約
 
-String Catalog(`ExportSchedule/Localizable.xcstrings`)によるローカライズ対応を進行中です。`sourceLanguage` は `ja`(日本語が原文言語)。`developmentRegion = ja`、`knownRegions` に `en` / `ja` / `Base` を登録済み。文字列を追加・変更する際は以下の規約に従うこと(実装中の `Localizable.xcstrings` から確認した実際の運用ルール)。
+String Catalog(`ios/ExportSchedule/Localizable.xcstrings`)によるローカライズ対応を進行中です。`sourceLanguage` は `ja`(日本語が原文言語)。`developmentRegion = ja`、`knownRegions` に `en` / `ja` / `Base` を登録済み。文字列を追加・変更する際は以下の規約に従うこと(実装中の `Localizable.xcstrings` から確認した実際の運用ルール)。
 
-新規キーを追加したら、必ず `ExportSchedule/Localizable.xcstrings` にも `ja` / `en` 両方の翻訳エントリを追加すること(`extractionState: "manual"` で手動追加する運用。Xcode のビルド時自動抽出には頼らない)。`defaultValue:` パラメータは使わない — カタログそのものが翻訳の正とする。
+新規キーを追加したら、必ず `ios/ExportSchedule/Localizable.xcstrings` にも `ja` / `en` 両方の翻訳エントリを追加すること(`extractionState: "manual"` で手動追加する運用。Xcode のビルド時自動抽出には頼らない)。`defaultValue:` パラメータは使わない — カタログそのものが翻訳の正とする。
 
 **キーは例外なくすべて `画面(またはドメイン).機能.要素` のドット区切りの記号的な形式にする。日本語原文そのものをキーにする方式(Xcode 標準の抽出方式)は使わない。**
 

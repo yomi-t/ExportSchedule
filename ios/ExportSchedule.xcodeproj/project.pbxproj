@@ -24,13 +24,13 @@
 /* Begin PBXFileReference section */
 		15858AD165936B0C32DAF43E /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
 		2C556CC9038B8D228BE00D22 /* InfoPlistAdditions.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = InfoPlistAdditions.plist; sourceTree = "<group>"; };
-		94E24E46301908DC0043109B /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
-		94E24E47301908DC0043109B /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
+		94E24E46301908DC0043109B /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ../AGENTS.md; sourceTree = "<group>"; };
+		94E24E47301908DC0043109B /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ../CLAUDE.md; sourceTree = "<group>"; };
 		94E2526F301B1BA80043109B /* SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SKILL.md; sourceTree = "<group>"; };
 		94E25272301B1BA80043109B /* settings.local.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = settings.local.json; sourceTree = "<group>"; };
 		94E25274301B1BA80043109B /* cd.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = cd.yml; sourceTree = "<group>"; };
 		94E25275301B1BA80043109B /* pr-check.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = "pr-check.yml"; sourceTree = "<group>"; };
-		94E25278301B1BA80043109B /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
+		94E25278301B1BA80043109B /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = ../.gitignore; sourceTree = "<group>"; };
 		94E25279301B1BA80043109B /* release_notes.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = release_notes.txt; sourceTree = "<group>"; };
 		94E2527C301B1BA80043109B /* Appfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Appfile; sourceTree = "<group>"; };
 		94E2527D301B1BA80043109B /* Fastfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Fastfile; sourceTree = "<group>"; };
@@ -98,7 +98,7 @@
 				94E25271301B1BA80043109B /* skills */,
 				94E25272301B1BA80043109B /* settings.local.json */,
 			);
-			path = .claude;
+			path = ../.claude;
 			sourceTree = "<group>";
 		};
 		94E25276301B1BA80043109B /* workflows */ = {
@@ -115,7 +115,7 @@
 			children = (
 				94E25276301B1BA80043109B /* workflows */,
 			);
-			path = .github;
+			path = ../.github;
 			sourceTree = "<group>";
 		};
 		94E2527A301B1BA80043109B /* ja */ = {
