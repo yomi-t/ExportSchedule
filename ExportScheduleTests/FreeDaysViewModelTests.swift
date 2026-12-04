@@ -28,6 +28,8 @@ struct FreeDaysViewModelTests {
 
         let viewModel = FreeDaysViewModel(service: serviceMock, holidayService: holidayMock,
                                           userDefaults: makeIsolatedUserDefaults(), referenceDate: day)
+        // 端末のタイムゾーン(CI は UTC)に依存しないよう、日付の生成元と揃える。
+        viewModel.settings.timeZoneIdentifier = TestSupport.tokyoCalendar.timeZone.identifier
         viewModel.settings.rangeStart = day
         viewModel.settings.rangeEnd = day
         viewModel.settings.excludeHolidays = true
@@ -46,6 +48,8 @@ struct FreeDaysViewModelTests {
 
         let viewModel = FreeDaysViewModel(service: serviceMock, holidayService: holidayMock,
                                           userDefaults: makeIsolatedUserDefaults(), referenceDate: day)
+        // 端末のタイムゾーン(CI は UTC)に依存しないよう、日付の生成元と揃える。
+        viewModel.settings.timeZoneIdentifier = TestSupport.tokyoCalendar.timeZone.identifier
         viewModel.settings.rangeStart = day
         viewModel.settings.rangeEnd = day
 
