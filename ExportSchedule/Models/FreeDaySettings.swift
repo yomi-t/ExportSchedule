@@ -13,19 +13,23 @@ struct FreeDaySettings: Codable, Sendable, Hashable {
     var rangeStart: Date
     /// 期間の終了日（この日を含む）。
     var rangeEnd: Date
-    /// 「空いている」と判定する時間帯（曜日を問わず共通）。
-    var timeWindow: WorkingHours
+    /// 「空いている」と判定する曜日ごとの時間帯。キーが無い曜日は判定対象外（出力に含めない）。
+    var weeklyWorkingHours: WeeklyWorkingHours
     /// 計算に用いるタイムゾーンの識別子（例: "Asia/Tokyo"）。
     var timeZoneIdentifier: String
+    /// 祝日を判定対象から除外するかどうか。
+    var excludeHolidays: Bool
 
     init(rangeStart: Date,
          rangeEnd: Date,
-         timeWindow: WorkingHours,
-         timeZoneIdentifier: String) {
+         weeklyWorkingHours: WeeklyWorkingHours,
+         timeZoneIdentifier: String,
+         excludeHolidays: Bool = false) {
         self.rangeStart = rangeStart
         self.rangeEnd = rangeEnd
-        self.timeWindow = timeWindow
+        self.weeklyWorkingHours = weeklyWorkingHours
         self.timeZoneIdentifier = timeZoneIdentifier
+        self.excludeHolidays = excludeHolidays
     }
 
     /// 設定から構成した `Calendar`（グレゴリオ暦 + 指定タイムゾーン）。
@@ -35,7 +39,7 @@ struct FreeDaySettings: Codable, Sendable, Hashable {
         return calendar
     }
 
-    /// 標準的な初期設定：本日から2週間、時間帯10:00〜18:00、現在のタイムゾーン。
+    /// 標準的な初期設定：本日から2週間、全曜日 時間帯10:00〜18:00、現在のタイムゾーン。
     static func makeDefault(referenceDate: Date, calendar: Calendar = .current) -> FreeDaySettings {
         let start = calendar.startOfDay(for: referenceDate)
         let end = calendar.date(byAdding: .day, value: 14, to: start) ?? start
@@ -44,8 +48,9 @@ struct FreeDaySettings: Codable, Sendable, Hashable {
         return FreeDaySettings(
             rangeStart: start,
             rangeEnd: end,
-            timeWindow: window,
-            timeZoneIdentifier: calendar.timeZone.identifier
+            weeklyWorkingHours: .everyDay(window),
+            timeZoneIdentifier: calendar.timeZone.identifier,
+            excludeHolidays: false
         )
     }
 }

@@ -18,27 +18,31 @@ struct FreeDayCalculator {
     ///   - busyIntervals: 予定の一覧（`.free` 扱いの予定は除外済みであること）。
     ///   - settings: ユーザー設定（期間・時間帯など）。
     ///   - calendar: 日付計算に用いるカレンダー（`timeZone` は settings と一致させること）。
+    ///   - holidays: 非稼働日として扱う祝日の集合（`calendar.startOfDay` 相当の `Date`）。空なら祝日判定なし。
     func computeDaySchedules(busyIntervals: [BusyInterval],
                             settings: FreeDaySettings,
-                            calendar: Calendar) -> [DaySchedule] {
+                            calendar: Calendar,
+                            holidays: Set<Date> = []) -> [DaySchedule] {
         let slotSettings = FreeSlotSettings(
             rangeStart: settings.rangeStart,
             rangeEnd: settings.rangeEnd,
-            weeklyWorkingHours: .everyDay(settings.timeWindow),
+            weeklyWorkingHours: settings.weeklyWorkingHours,
             minimumSlotMinutes: 1,
             bufferMinutes: 0,
             timeZoneIdentifier: settings.timeZoneIdentifier
         )
         return calculator.computeDaySchedules(busyIntervals: busyIntervals,
                                               settings: slotSettings,
-                                              calendar: calendar)
+                                              calendar: calendar,
+                                              holidays: holidays)
     }
 
     /// 指定した時間帯がまるごと空いている日の一覧（startOfDay）を計算する。
     func computeFreeDays(busyIntervals: [BusyInterval],
                         settings: FreeDaySettings,
-                        calendar: Calendar) -> [Date] {
-        computeDaySchedules(busyIntervals: busyIntervals, settings: settings, calendar: calendar)
+                        calendar: Calendar,
+                        holidays: Set<Date> = []) -> [Date] {
+        computeDaySchedules(busyIntervals: busyIntervals, settings: settings, calendar: calendar, holidays: holidays)
             .filter { schedule in
                 schedule.freeIntervals.count == 1
                     && schedule.freeIntervals[0].start == schedule.window.start
