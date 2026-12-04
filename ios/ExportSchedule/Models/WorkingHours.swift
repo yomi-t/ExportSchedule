@@ -16,6 +16,10 @@ struct WorkingHours: Codable, Sendable, Hashable {
         self.start = start
         self.end = end
     }
+
+    /// 代表的なデフォルト時間帯（10:00〜18:00）。曜日を新たに有効化する際などのフォールバックに使う。
+    static let defaultHours = WorkingHours(start: TimeOfDay(hour: 10, minute: 0),
+                                           end: TimeOfDay(hour: 18, minute: 0))
 }
 
 /// 曜日ごとの時間帯。キーは `Calendar` の weekday（1=日曜 … 7=土曜）。
@@ -31,6 +35,11 @@ struct WeeklyWorkingHours: Codable, Sendable, Hashable {
     /// 指定曜日の時間帯を返す（非稼働日は nil）。
     func workingHours(forWeekday weekday: Int) -> WorkingHours? {
         hoursByWeekday[weekday]
+    }
+
+    /// 現在有効な曜日のうち最小 weekday の時間帯（代表値）。全曜日無効なら nil。
+    var representativeHours: WorkingHours? {
+        hoursByWeekday.keys.sorted().first.flatMap { hoursByWeekday[$0] }
     }
 
     /// 平日(月〜金)を共通の時間帯、土日を非稼働とするデフォルト設定。

@@ -159,4 +159,42 @@ struct ScheduleViewModelTests {
         )
         #expect(secondViewModel.calendarSource == .google)
     }
+
+    @Test func generateExcludesHolidayDaysWhenExcludeHolidaysIsEnabled() async {
+        let eventKitMock = MockCalendarEventProviding(authorizationStatus: .fullAccess)
+        let googleMock = MockCalendarEventProviding(authorizationStatus: .fullAccess)
+        let holidayMock = MockHolidayProviding()
+        let day = TestSupport.date(2026, 6, 15)
+        holidayMock.stubPublicHolidaysResult = .success([HolidayDate(year: 2026, month: 6, day: 15)])
+
+        let viewModel = ScheduleViewModel(eventKitService: eventKitMock, googleService: googleMock,
+                                          holidayService: holidayMock, userDefaults: makeIsolatedUserDefaults(),
+                                          referenceDate: day)
+        viewModel.settings = TestSupport.settings(start: day, end: day, weekly: .everyDay(WorkingHours(start: TimeOfDay(hour: 10, minute: 0), end: TimeOfDay(hour: 18, minute: 0))))
+        viewModel.settings.excludeHolidays = true
+
+        await viewModel.generate()
+
+        #expect(holidayMock.publicHolidaysCallCount == 1)
+        #expect(holidayMock.lastCountryCode == viewModel.holidayCountryCode)
+        #expect(viewModel.daySchedules.isEmpty)
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test func generateDoesNotCallHolidayServiceWhenExcludeHolidaysIsDisabled() async {
+        let eventKitMock = MockCalendarEventProviding(authorizationStatus: .fullAccess)
+        let googleMock = MockCalendarEventProviding(authorizationStatus: .fullAccess)
+        let holidayMock = MockHolidayProviding()
+        let day = TestSupport.date(2026, 6, 15)
+
+        let viewModel = ScheduleViewModel(eventKitService: eventKitMock, googleService: googleMock,
+                                          holidayService: holidayMock, userDefaults: makeIsolatedUserDefaults(),
+                                          referenceDate: day)
+        viewModel.settings = TestSupport.settings(start: day, end: day)
+
+        await viewModel.generate()
+
+        #expect(holidayMock.publicHolidaysCallCount == 0)
+        #expect(viewModel.daySchedules.isEmpty == false)
+    }
 }

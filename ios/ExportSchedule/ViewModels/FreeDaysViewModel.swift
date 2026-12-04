@@ -56,14 +56,20 @@ final class FreeDaysViewModel {
     // MARK: - 依存
 
     private let service: any CalendarEventProviding
+    private let holidayService: any HolidayProviding
+    private let userDefaults: UserDefaults
     private let calculator = FreeDayCalculator()
     private let formatter = ScheduleTextFormatter()
 
     // MARK: - 初期化
 
     init(service: any CalendarEventProviding = EventKitCalendarService(),
+         holidayService: any HolidayProviding = CachingHolidayService(),
+         userDefaults: UserDefaults = .standard,
          referenceDate: Date = Date()) {
         self.service = service
+        self.holidayService = holidayService
+        self.userDefaults = userDefaults
         self.settings = FreeDaySettings.makeDefault(referenceDate: referenceDate)
         self.authorizationState = service.authorizationStatus()
     }
@@ -98,10 +104,26 @@ final class FreeDaysViewModel {
             let fetchEnd = calendar.date(byAdding: .day, value: 1, to: endDay) ?? settings.rangeEnd
             let busy = try await service.busyIntervals(from: fetchStart, to: fetchEnd, timeZone: calendar.timeZone)
 
+            // 2.5. 祝日取得（除外設定時のみ）。
+            var holidays: Set<Date> = []
+            if settings.excludeHolidays {
+                do {
+                    let countryCode = HolidayCountryPreference.resolve(userDefaults: userDefaults)
+                    holidays = try await holidayService.publicHolidays(from: settings.rangeStart,
+                                                                       to: settings.rangeEnd,
+                                                                       calendar: calendar,
+                                                                       countryCode: countryCode)
+                } catch {
+                    errorMessage = String(format: String(localized: "error.holiday.fetchFailed"), error.localizedDescription)
+                    return
+                }
+            }
+
             // 3. 日別の予定一覧（時間帯とは無関係）と、空いてる日を判定。
             let freeDays = calculator.computeFreeDays(busyIntervals: busy,
                                                       settings: settings,
-                                                      calendar: calendar)
+                                                      calendar: calendar,
+                                                      holidays: holidays)
 
             eventsByDay = calculator.eventsByDay(busyIntervals: busy, calendar: calendar)
             selectedFreeDays = Set(freeDays)

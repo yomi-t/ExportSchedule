@@ -15,20 +15,24 @@ struct FreeSlotCalculator {
     ///   - busyIntervals: 予定の一覧（`.free` 扱いの予定は除外済みであること）。
     ///   - settings: ユーザー設定（期間・時間帯・最小分など）。
     ///   - calendar: 日付計算に用いるカレンダー（`timeZone` は settings と一致させること）。
+    ///   - holidays: 非稼働日として扱う祝日の集合（`calendar.startOfDay` 相当の `Date`）。空なら祝日判定なし。
     /// - Returns: 稼働日ごとの空き状況（非稼働日は含まない）。
     func computeAvailability(busyIntervals: [BusyInterval],
                             settings: FreeSlotSettings,
-                            calendar: Calendar) -> [DateAvailability] {
-        computeDaySchedules(busyIntervals: busyIntervals, settings: settings, calendar: calendar)
+                            calendar: Calendar,
+                            holidays: Set<Date> = []) -> [DateAvailability] {
+        computeDaySchedules(busyIntervals: busyIntervals, settings: settings, calendar: calendar, holidays: holidays)
             .map { DateAvailability(day: $0.day, freeIntervals: $0.freeIntervals) }
     }
 
     /// 日ごとの表示用スケジュール（候補ウィンドウ・候補区間・既存予定）を計算する。
     /// 空き時間の算出ロジックは `computeAvailability` と共通で、加えて UI 描画に必要な
     /// 候補ウィンドウと（バッファ適用前の）既存予定を保持する。
+    /// - Parameter holidays: 非稼働日として扱う祝日の集合（`calendar.startOfDay` 相当の `Date`）。空なら祝日判定なし。
     func computeDaySchedules(busyIntervals: [BusyInterval],
                              settings: FreeSlotSettings,
-                             calendar: Calendar) -> [DaySchedule] {
+                             calendar: Calendar,
+                             holidays: Set<Date> = []) -> [DaySchedule] {
         // 1. 正規化：終日予定はそのまま保持し、それ以外は正の長さのものだけ残す。
         let normalized = busyIntervals.filter { $0.isAllDay || $0.range.isValid }
         let timedEvents = normalized.filter { !$0.isAllDay }
@@ -55,11 +59,12 @@ struct FreeSlotCalculator {
                 day = calendar.date(byAdding: .day, value: 1, to: day) ?? lastDay.addingTimeInterval(86_400 * 2)
             }
 
-            // 4. 候補ウィンドウを構築（非稼働日はスキップ）。
+            // 4. 候補ウィンドウを構築（非稼働日・祝日はスキップ）。
             let weekday = calendar.component(.weekday, from: day)
             guard let workingHours = settings.weeklyWorkingHours.workingHours(forWeekday: weekday),
                   let window = Self.workingWindow(for: day, hours: workingHours, calendar: calendar),
-                  window.isValid else {
+                  window.isValid,
+                  !holidays.contains(day) else {
                 continue
             }
 

@@ -177,6 +177,16 @@ struct FreeSlotCalculatorTests {
         #expect(result.count == 1)
     }
 
+    @Test func holidayIsOmittedWhenPassedToComputeAvailability() {
+        // 2026-06-15(月)は平日設定では通常対象になるが、祝日として渡すと除外される。
+        let day = TestSupport.date(2026, 6, 15)
+        let result = calculator.computeAvailability(busyIntervals: [],
+                                                    settings: singleDaySettings(),
+                                                    calendar: calendar,
+                                                    holidays: [day])
+        #expect(result.isEmpty)
+    }
+
     // MARK: - 予定前後のバッファ
 
     @Test func bufferShrinksFreeIntervalsAroundEvent() {

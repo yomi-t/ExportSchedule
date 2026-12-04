@@ -16,19 +16,6 @@ struct SettingsSectionView: View {
     @State private var showsDebugSettings = false
 #endif
 
-    /// 曜日表示用（weekday 1...7 = 日〜土）。
-    private var weekdayLabels: [String] {
-        [
-            String(localized: "weekday.sunday"),
-            String(localized: "weekday.monday"),
-            String(localized: "weekday.tuesday"),
-            String(localized: "weekday.wednesday"),
-            String(localized: "weekday.thursday"),
-            String(localized: "weekday.friday"),
-            String(localized: "weekday.saturday"),
-        ]
-    }
-
     /// アプリの表示言語が日本語かどうか（日付・時刻の「漢字スタイル」を選択肢に含めるかの判定に使う）。
     private var isJapaneseLocale: Bool {
         Bundle.main.preferredLocalizations.first == "ja"
@@ -58,12 +45,10 @@ struct SettingsSectionView: View {
                 }
 #endif
         }) {
-            // ラベルはあらかじめ現在の表示言語で解決した String を渡す（DatePickerのString版initはLocalizedStringKeyとして
-            // 再解決されないため、直後の .environment(\.locale:) が日付書式にのみ作用しラベルには影響しない）。
-            DatePicker(String(localized: "settings.dateRange.start"), selection: $viewModel.settings.rangeStart, displayedComponents: .date)
-                .environment(\.locale, Locale(identifier: "ja_JP"))
-            DatePicker(String(localized: "settings.dateRange.end"), selection: $viewModel.settings.rangeEnd, displayedComponents: .date)
-                .environment(\.locale, Locale(identifier: "ja_JP"))
+            DateRangePicker(start: $viewModel.settings.rangeStart,
+                            end: $viewModel.settings.rangeEnd,
+                            startLabel: "settings.dateRange.start",
+                            endLabel: "settings.dateRange.end")
         }
 #if DEBUG
         .sheet(isPresented: $showsDebugSettings) {
@@ -71,16 +56,15 @@ struct SettingsSectionView: View {
         }
 #endif
         AppSection("settings.weekdays.title") {
-            HStack {
-                ForEach(1...7, id: \.self) { weekday in
-                    weekdayToggle(weekday)
-                }
-            }
+            WeekdayToggleRow(weeklyWorkingHours: $viewModel.settings.weeklyWorkingHours)
+            Toggle("settings.weekdays.excludeHolidays", isOn: $viewModel.settings.excludeHolidays)
         }
 
         AppSection("settings.timeRange.title") {
-            DatePicker("settings.timeRange.start", selection: workingStartBinding, displayedComponents: .hourAndMinute)
-            DatePicker("settings.timeRange.end", selection: workingEndBinding, displayedComponents: .hourAndMinute)
+            WeeklyTimeRangePicker(weeklyWorkingHours: $viewModel.settings.weeklyWorkingHours,
+                                  calendar: viewModel.settings.calendar,
+                                  startLabel: "settings.timeRange.start",
+                                  endLabel: "settings.timeRange.end")
         }
 
         AppSection("settings.minimumSlot.title") {
@@ -161,77 +145,6 @@ struct SettingsSectionView: View {
         return "\(dateStr) \(timeStartStr)〜\(timeEndStr)"
     }
     
-    // MARK: - 曜日トグル
-    
-    private func weekdayToggle(_ weekday: Int) -> some View {
-        let isOn = viewModel.settings.weeklyWorkingHours.hoursByWeekday[weekday] != nil
-        return Button {
-            toggleWeekday(weekday)
-        } label: {
-            Text(weekdayLabels[weekday - 1])
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-                .foregroundStyle(isOn ? Color.white : Color.primary)
-                .glassEffect(.regular.tint(isOn ? .appBlue : .clear), in: .rect(cornerRadius: 8))
-        }
-        .buttonStyle(.plain)
-    }
-    
-    private func toggleWeekday(_ weekday: Int) {
-        var map = viewModel.settings.weeklyWorkingHours.hoursByWeekday
-        if map[weekday] != nil {
-            map[weekday] = nil
-        } else {
-            map[weekday] = representativeHours
-        }
-        viewModel.settings.weeklyWorkingHours.hoursByWeekday = map
-    }
-    
-    // MARK: - 時間帯バインディング
-    
-    /// 現在の代表的な時間帯（有効曜日のうち最小 weekday のもの、なければデフォルト）。
-    private var representativeHours: WorkingHours {
-        let map = viewModel.settings.weeklyWorkingHours.hoursByWeekday
-        if let key = map.keys.sorted().first, let hours = map[key] {
-            return hours
-        }
-        return WorkingHours(start: TimeOfDay(hour: 10, minute: 0),
-                            end: TimeOfDay(hour: 18, minute: 0))
-    }
-    
-    private var workingStartBinding: Binding<Date> {
-        timeBinding(keyPath: \.start)
-    }
-    
-    private var workingEndBinding: Binding<Date> {
-        timeBinding(keyPath: \.end)
-    }
-    
-    /// すべての有効曜日に共通の開始/終了時刻を読み書きするバインディング。
-    private func timeBinding(keyPath: WritableKeyPath<WorkingHours, TimeOfDay>) -> Binding<Date> {
-        Binding<Date>(
-            get: {
-                let time = representativeHours[keyPath: keyPath]
-                return dateFrom(time: time)
-            },
-            set: { newDate in
-                let calendar = viewModel.settings.calendar
-                let comps = calendar.dateComponents([.hour, .minute], from: newDate)
-                let newTime = TimeOfDay(hour: comps.hour ?? 0, minute: comps.minute ?? 0)
-                var map = viewModel.settings.weeklyWorkingHours.hoursByWeekday
-                for key in map.keys {
-                    map[key]?[keyPath: keyPath] = newTime
-                }
-                viewModel.settings.weeklyWorkingHours.hoursByWeekday = map
-            }
-        )
-    }
-    
-    /// TimeOfDay を本日基準の Date へ変換（DatePicker 表示用）。
-    private func dateFrom(time: TimeOfDay) -> Date {
-        let calendar = viewModel.settings.calendar
-        return calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: Date()) ?? Date()
-    }
 }
 
 #Preview {

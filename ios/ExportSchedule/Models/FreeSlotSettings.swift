@@ -21,22 +21,26 @@ struct FreeSlotSettings: Codable, Sendable, Hashable {
     var bufferMinutes: Int
     /// 計算に用いるタイムゾーンの識別子（例: "Asia/Tokyo"）。
     var timeZoneIdentifier: String
+    /// 祝日を非稼働日として除外するかどうか。
+    var excludeHolidays: Bool
 
     init(rangeStart: Date,
          rangeEnd: Date,
          weeklyWorkingHours: WeeklyWorkingHours,
          minimumSlotMinutes: Int,
          bufferMinutes: Int = 0,
-         timeZoneIdentifier: String) {
+         timeZoneIdentifier: String,
+         excludeHolidays: Bool = false) {
         self.rangeStart = rangeStart
         self.rangeEnd = rangeEnd
         self.weeklyWorkingHours = weeklyWorkingHours
         self.minimumSlotMinutes = minimumSlotMinutes
         self.bufferMinutes = bufferMinutes
         self.timeZoneIdentifier = timeZoneIdentifier
+        self.excludeHolidays = excludeHolidays
     }
 
-    // 既存の永続データに bufferMinutes が無くても読み込めるようにする。
+    // 既存の永続データに bufferMinutes / excludeHolidays が無くても読み込めるようにする。
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         rangeStart = try container.decode(Date.self, forKey: .rangeStart)
@@ -45,6 +49,7 @@ struct FreeSlotSettings: Codable, Sendable, Hashable {
         minimumSlotMinutes = try container.decode(Int.self, forKey: .minimumSlotMinutes)
         bufferMinutes = try container.decodeIfPresent(Int.self, forKey: .bufferMinutes) ?? 0
         timeZoneIdentifier = try container.decode(String.self, forKey: .timeZoneIdentifier)
+        excludeHolidays = try container.decodeIfPresent(Bool.self, forKey: .excludeHolidays) ?? false
     }
 
     /// 設定から構成した `Calendar`（グレゴリオ暦 + 指定タイムゾーン）。
@@ -66,7 +71,8 @@ struct FreeSlotSettings: Codable, Sendable, Hashable {
             weeklyWorkingHours: .weekdays(hours),
             minimumSlotMinutes: 30,
             bufferMinutes: 0,
-            timeZoneIdentifier: calendar.timeZone.identifier
+            timeZoneIdentifier: calendar.timeZone.identifier,
+            excludeHolidays: false
         )
     }
 }
