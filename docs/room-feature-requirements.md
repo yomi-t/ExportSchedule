@@ -320,6 +320,7 @@
 |---|---|---|
 | `credentials` | id、トークンのハッシュ、復旧用コードのハッシュ(ログイン連携後は空)、通知用の端末トークン、user_id(第 2 段階のログイン用、空でよい)、作成日時 | ユーザー(端末)ごとのトークン。ルームをまたいで 1 つ。 |
 | `attested_keys` | key_id、公開鍵、credential_id、作成日時 | App Attest で検証した端末の鍵。端末ごとのレート制限と、同じ端末の重複確認に使う。 |
+| `challenges` | チャレンジのハッシュ、有効期限 | App Attest の 1 回限りのチャレンジ。使ったら削除する。 |
 | `rooms` | id、名前、mode(日付 / 日時)、タイムゾーン、状態(募集中 / 投票中 / 確定済み)、state_version、revision、条件(JSON)、条件の版、権限設定(JSON)、招待トークンのハッシュ、招待の有効 / 無効、確定内容(JSON)、作成日時、更新日時 | ルームの概要と状態遷移。state_version は、確定・取り消しの競合防止に、revision は、提出や投票を含むあらゆる変更で増やし、更新の検知(ETag)に使う。 |
 | `participants` | id、room_id、credential_id(Web 未認証の参加者は空)、表示名、ロール(作成者 / 管理者 / 参加者)、認証種別(トークン / Web 未認証)、参加日時 | ルームごとの参加者。1 ルームにつき、同じ credential_id は 1 つだけ(一意)。退出・削除された参加者は、記録ごと削除する。 |
 | `submissions` | participant_id(主キー)、room_id、提出内容(JSON)、内容のハッシュ、条件の版、更新日時 | 提出された空き。1 人 1 行で、前回と同じ内容なら書き込まない。 |
@@ -348,6 +349,7 @@
 
 | 画面・操作 | API | 認証 |
 |---|---|---|
+| チャレンジの発行 | `POST /v1/challenges`(App Attest の前に受け取る。1 回限り、5 分で失効。レート制限) | なし |
 | トークンの発行 | `POST /v1/tokens`(まだトークンを持っていない場合のみ。App Attest の証明つき。レート制限) | なし |
 | ルームの作成 | `POST /v1/rooms`(招待リンクを返す) | トークン |
 | 参加確認 | `GET /v1/invites/{招待トークン}`(ルームの概要。確定済みなら確定内容のみ) | なし |
@@ -368,6 +370,16 @@
 | ルームの削除 | `DELETE /v1/rooms/{id}` | 作成者 |
 | 復旧 | `POST /v1/recover`(復旧用コードと App Attest の証明を送り、トークンを発行し直す。古いトークンは無効。全ルームの資格が戻る) | コード |
 | 復旧用コードの再発行 | `POST /v1/me/recovery-code`(古いコードは無効) | トークン |
+
+App Attest の証明は、リクエストの本体の `attestation` に入れる。
+
+```json
+{ "attestation": { "type": "app_attest", "keyId": "...", "challenge": "...", "attestationObject": "(base64)" } }
+```
+
+- 端末は、受け取った `challenge` の文字列(UTF-8)の SHA-256 を、`clientDataHash` にして `attestKey` を呼ぶ。
+- `keyId` は `generateKey` の戻り値のまま、`attestationObject` は base64 にして送る。
+- 1 つの鍵で発行できるのは 1 回だけ。失敗したら、チャレンジと鍵を作り直す。
 
 ### 14.3 エラー
 

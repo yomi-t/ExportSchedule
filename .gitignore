@@ -22,3 +22,9 @@ ios/fastlane/test_output/
 
 # macOS
 .DS_Store
+
+# server (Cloudflare Workers)
+/server/node_modules/
+/server/.wrangler/
+/server/.dev.vars
+/server/worker-configuration.d.ts

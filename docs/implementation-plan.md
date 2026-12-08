@@ -115,6 +115,16 @@ ExportSchedule/(リポジトリのルート)
   - Workers から、APNs(サンドボックス)に通知を送れるか(JWT の署名、HTTP/2)。
 - **完了の条件**: トークン発行 API が、staging で動く。スパイクの結果が、文書に記録されている。
 
+**進み具合(2026-12-08)**
+
+- 手元で完了: `server/` の土台、D1 のマイグレーション、`POST /v1/tokens`(開発用の合言葉のみ)、認証、エラーの形式、本体の検証、`ETag` の部品、ログ、テスト、`server-ci.yml`。
+- スパイク(`db.batch()`): 公式ドキュメントに、1 つのトランザクションとして実行し、失敗したら全体を取り消すとある。ローカルのテストでも確認した(`server/test/database.test.ts`)。staging での確認は未実施。
+- staging: D1(`exportschedule-staging`、アジア太平洋)を作成し、マイグレーションを適用して、Worker(`exportschedule-api-staging`)を公開した(2026-12-07)。証明なしの呼び出しは `403`、短時間の連続した呼び出しは `429` になることを確認した(レート制限は近似で、集計が少し遅れて反映される)。開発用の合言葉は、まだ登録していない。
+- App Attest の検証(2026-12-08): `POST /v1/challenges` と、`POST /v1/tokens` の attestation の検証を実装した。テストは、同じ構造のテスト用の証明書で行っている。**実機の attestation では未確認**(ゲート G1 で確認する)。staging には、まだ反映していない(マイグレーション `0002` の適用と、公開が必要)。
+- `server-deploy.yml`(2026-12-08): 追加した。一度も実行していない。GitHub の Secrets と、本番の D1 の ID が必要。手動の実行(staging)は、ファイルが `main` に入るまで使えない。
+- 未完了: APNs の送信確認(APNs の認証キーが必要)、本番の D1。
+- 手順: アカウントの持ち主が行う準備は、`docs/setup-guide.md` にまとめた。
+
 ### M2. アプリの基盤(M)
 
 - entitlements の追加(プッシュ通知、Associated Domains、App Attest)。
