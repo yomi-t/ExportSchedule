@@ -379,7 +379,8 @@ App Attest の証明は、リクエストの本体の `attestation` に入れる
 
 - 端末は、受け取った `challenge` の文字列(UTF-8)の SHA-256 を、`clientDataHash` にして `attestKey` を呼ぶ。
 - `keyId` は `generateKey` の戻り値のまま、`attestationObject` は base64 にして送る。
-- 1 つの鍵で発行できるのは 1 回だけ。失敗したら、チャレンジと鍵を作り直す。
+- 1 つの鍵で発行できるのは 1 回だけ。
+- `attestKey` が `DCError.serverUnavailable` で失敗した場合は、同じ鍵で、あとでやり直す。それ以外のエラーや、サーバーに拒否された場合は、チャレンジと鍵を作り直す(Apple の案内に合わせる)。
 
 ### 14.3 エラー
 
