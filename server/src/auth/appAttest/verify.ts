@@ -11,8 +11,8 @@ export type AppAttestEnvironment = "development" | "production";
 export interface AppAttestInput {
   /** 端末の鍵の ID(base64)。`DCAppAttestService.generateKey` の戻り値。 */
   keyId: string;
-  /** サーバーが発行したチャレンジ。端末は、この UTF-8 の SHA-256 を clientDataHash にする。 */
-  challenge: string;
+  /** 端末が `attestKey` に渡した clientDataHash。この API では、チャレンジの UTF-8 の SHA-256。 */
+  clientDataHash: Uint8Array;
   /** `attestKey` の戻り値(base64)。 */
   attestationObject: string;
 }
@@ -55,8 +55,8 @@ export function verifyAppAttest(input: AppAttestInput, options: AppAttestOptions
   checkIssuedBy(leaf, intermediate, options.now);
   check(intermediate.ca, "intermediate is not a CA");
 
-  // leaf に埋め込まれた nonce が、この authData とチャレンジから作られたものか。
-  const nonce = sha256(Buffer.concat([authData, sha256(input.challenge)]));
+  // leaf に埋め込まれた nonce が、この authData と clientDataHash から作られたものか。
+  const nonce = sha256(Buffer.concat([authData, input.clientDataHash]));
   check(nonceExtension(leaf.raw).equals(nonce), "nonce");
 
   // 鍵の ID は、公開鍵(非圧縮の点、65 バイト)のハッシュ。

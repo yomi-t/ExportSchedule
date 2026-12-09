@@ -20,10 +20,14 @@ export function randomRecoveryCode(): string {
   return chars.match(/.{5}/g)!.join("-");
 }
 
+/** UTF-8 にした文字列の SHA-256。 */
+export async function sha256Bytes(value: string): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+}
+
 /** SHA-256 の 16 進文字列。トークン類は、この値だけを保存する。 */
 export async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return Array.from(await sha256Bytes(value), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /** 秘密の値の比較。ハッシュにそろえてから比べ、長さや一致位置が時間に表れないようにする。 */

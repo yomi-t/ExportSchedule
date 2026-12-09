@@ -1,7 +1,7 @@
 import { verifyAppAttest, type AttestedKey } from "./appAttest/verify";
 import { APPLE_APP_ATTEST_ROOT_CA } from "./appAttest/appleRootCa";
 import { consumeChallenge } from "./challenge";
-import { secretEquals } from "../shared/crypto";
+import { secretEquals, sha256Bytes } from "../shared/crypto";
 import type { AppEnv } from "../env";
 import { ApiError } from "../shared/errors";
 import { isObject } from "../shared/validation";
@@ -36,7 +36,7 @@ export async function verifyAttestation(
   ) {
     try {
       return verifyAppAttest(
-        { keyId, challenge, attestationObject },
+        { keyId, clientDataHash: await sha256Bytes(challenge), attestationObject },
         {
           appId: env.APP_ATTEST_APP_ID,
           environment: env.APP_ATTEST_ENVIRONMENT,

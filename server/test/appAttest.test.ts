@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { verifyAppAttest, type AppAttestOptions } from "../src/auth/appAttest/verify";
@@ -18,9 +19,11 @@ const options: AppAttestOptions = {
   now: new Date(Date.now() + 60_000),
 };
 
+const clientDataHash = (value: string) => createHash("sha256").update(value).digest();
+
 const input = (attestationObject = attestations.development) => ({
   keyId,
-  challenge,
+  clientDataHash: clientDataHash(challenge),
   attestationObject,
 });
 
@@ -53,7 +56,7 @@ describe("verifyAppAttest", () => {
   });
 
   it("rejects another challenge", () => {
-    expect(() => verifyAppAttest({ ...input(), challenge: "other" }, options)).toThrow(/nonce/);
+    expect(() => verifyAppAttest({ ...input(), clientDataHash: clientDataHash("other") }, options)).toThrow(/nonce/);
   });
 
   it("rejects another key id", () => {
@@ -107,7 +110,7 @@ describe("challenge", () => {
 });
 
 describe("app_attest token issuance", () => {
-  const attestation = { type: "app_attest", ...input() };
+  const attestation = { type: "app_attest", keyId, challenge, attestationObject: attestations.development };
 
   it("needs an issued challenge, and uses it up", async () => {
     await expect(verifyAttestation(attestation, env, rootCertificate)).rejects.toMatchObject({
