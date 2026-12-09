@@ -120,7 +120,7 @@ ExportSchedule/(リポジトリのルート)
 - 手元で完了: `server/` の土台、D1 のマイグレーション、`POST /v1/tokens`(開発用の合言葉のみ)、認証、エラーの形式、本体の検証、`ETag` の部品、ログ、テスト、`server-ci.yml`。
 - スパイク(`db.batch()`): 公式ドキュメントに、1 つのトランザクションとして実行し、失敗したら全体を取り消すとある。ローカルのテストでも確認した(`server/test/database.test.ts`)。staging での確認は未実施。
 - staging: D1(`exportschedule-staging`、アジア太平洋)を作成し、マイグレーションを適用して、Worker(`exportschedule-api-staging`)を公開した(2026-12-07)。証明なしの呼び出しは `403`、短時間の連続した呼び出しは `429` になることを確認した(レート制限は近似で、集計が少し遅れて反映される)。開発用の合言葉は、まだ登録していない。
-- App Attest の検証(2026-12-08): `POST /v1/challenges` と、`POST /v1/tokens` の attestation の検証を実装した。テストは、同じ構造のテスト用の証明書で行っている。**実機の attestation では未確認**(ゲート G1 で確認する)。staging には、まだ反映していない(マイグレーション `0002` の適用と、公開が必要)。
+- App Attest の検証(2026-12-08): `POST /v1/challenges` と、`POST /v1/tokens` の attestation の検証を実装した。テストは、同じ構造のテスト用の証明書で行っている。**実機の attestation では未確認**(ゲート G1 で確認する)。staging には、2026-12-09 に反映した(マイグレーション `0002` の適用と、公開)。`POST /v1/challenges` が `201`、不正な attestation が `403` になることを確認した。
 - 公式ドキュメントとの照合(2026-12-08): 「Validating apps that connect to your server」の attestation の手順 1〜9 は、実装と一致した。Apple が公開している本物のサンプル(`server/test/fixtures/apple-sample.json`)で、証明書の連なり(Apple のルートまで)・鍵の ID・アプリ ID・カウンター・環境・nonce の検証が通ることを確認した(サンプルは `clientDataHash` にチャレンジをそのまま使っているため、検証関数は `clientDataHash` を受け取る形にした)。手順 10・11(`authData` の拡張にある、起動時の検証カテゴリーとアプリのバージョン)は未実装。macOS 向けの `aclBlob` の確認も未実装。
 - `server-deploy.yml`(2026-12-08): 追加した。一度も実行していない。GitHub の Secrets と、本番の D1 の ID が必要。手動の実行(staging)は、ファイルが `main` に入るまで使えない。
 - 未完了: APNs の送信確認(APNs の認証キーが必要)、本番の D1。
