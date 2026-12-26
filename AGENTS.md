@@ -5,6 +5,7 @@ ExportSchedule プロジェクトで作業する AI コーディングアシス�
 ## リポジトリ構成
 
 - `ios/` — iOS アプリ一式(`ExportSchedule.xcodeproj`, `ExportSchedule/`, `ExportScheduleTests/`, `fastlane/`, `Gemfile`, `Secrets.xcconfig`)。fastlane・bundler のコマンドは `ios/` で実行する。
+- `server/` — ルーム機能の API(Cloudflare Workers + D1、TypeScript)。
 - `docs/` — 要件・QA・実装計画などのドキュメント。
 - `.github/` — CI/CD(`ios/**` の変更で CD が動く)。
 
@@ -45,6 +46,17 @@ ExportSchedule プロジェクトで作業する AI コーディングアシス�
 - `ExportScheduleTests` は **Swift Testing**(`import Testing`, `@Test`, `#expect`)を使用する。`XCTest` ではない。`TestSupport.swift` に Asia/Tokyo 固定の `Calendar` 等の共通ヘルパーがあるので、日時に依存するテストはこれを利用して決定的にする。
 - `ExportScheduleUITests` は標準の `XCTest` テンプレートのまま。
 - **実装(コード)を変更したら、既存テストの更新または新規テストの追加が必要かどうかを必ず判断すること。** 必要であれば `ExportScheduleTests` を更新する(`FreeSlotCalculatorTests.swift` / `ScheduleTextFormatterTests.swift` の既存パターンに倣う)。テスト不要と判断した場合も、その判断が妥当か一度立ち止まって確認する。
+
+## サーバー(`server/`)
+
+- コマンドは `server/` で実行する: `npm ci` / `npm run typecheck` / `npm test` / `npm run dev`。ローカルの D1 には `npm run db:migrate:local` を先に実行する。
+- `src/` は機能ごとに分ける。`index.ts`(入口とルーティング)と `env.ts` を直下に置き、どの機能でも使う部品は `shared/`、本人確認は `auth/`(App Attest の検証は `auth/appAttest/`)に置く。ルーム(`rooms/`)と通知(`push/`)は、実装するときに追加する。HTTP の入口は、各機能の `routes.ts` に書く。
+- API の取り決めは `docs/room-feature-requirements.md` の第 13・14 章。エラーは `ApiError` を投げて `{ code, message }` で返す。
+- スキーマの変更は `migrations/` にファイルを追加する(適用済みのファイルは書き換えない)。
+- トークン類は生の値を保存せず、ログにも出さない。表示名、IP アドレスもログに出さない。
+- 秘密の値は `wrangler secret`、手元では `.dev.vars`(コミットしない)に置く。`wrangler.jsonc` には書かない。
+- `worker-configuration.d.ts` は `wrangler types` の生成物で、コミットしない。
+- 実装を変更したら、`server/test/` の更新・追加が必要かを必ず判断する。
 
 ## String Catalog / ローカライズ規約
 

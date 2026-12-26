@@ -1,0 +1,3 @@
+# コピーして .dev.vars を作る。シミュレーターや curl でトークンを発行するための、開発用の合言葉。
+# 本番には設定しない(本番では、設定しても使えない)。
+DEV_ATTESTATION_SECRET=replace-with-a-long-random-string
