@@ -51,6 +51,8 @@ struct CalendarSourceSettingsView: View {
                             }
                         }
                     }
+
+                    RoomSettingsSectionView()
                 }
                 .padding(.vertical, 30)
                 .padding(.horizontal, 20)

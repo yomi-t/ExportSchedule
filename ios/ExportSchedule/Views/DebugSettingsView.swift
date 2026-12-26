@@ -22,6 +22,8 @@ struct DebugSettingsView: View {
                     } footer: {
                         Text("debug.calendarSourceOnboarding.footer")
                     }
+
+                    RoomDebugSectionView()
                 }
                 .padding(.vertical, 30)
                 .padding(.horizontal, 20)

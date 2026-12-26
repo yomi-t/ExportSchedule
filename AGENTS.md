@@ -27,6 +27,7 @@ ExportSchedule プロジェクトで作業する AI コーディングアシス�
 - **`Models/`** — `Codable, Sendable, Hashable` を実装した素のデータ構造。ロジックを持たせない。
 - **`Logic/`** — EventKit など外部依存を一切持たない純粋関数群。Foundation のみで完結させ、テスト容易性を保つ。
 - **`Services/`** — 外部依存の抽象化。`CalendarEventProviding` プロトコルで EventKit / Google Calendar をモック差し替え可能にしている。**`EventKitCalendarService.swift` は EventKit を import する唯一のファイル**、**`GoogleCalendarService.swift` は GoogleSignIn を import する唯一のファイル**という制約があるため、それぞれへの依存を新たに増やす場合もこのファイルに閉じ込めること。カレンダーの取得元（Apple / Google）の切り替えは `ScheduleViewModel` の `calendarSource` が担う。
+- **ルーム機能の `Services/`** — API は `RoomProviding`、App Attest は `AppAttestProviding`、資格情報の保存は `CredentialStoring` で差し替える。**`DeviceCheckAppAttestService.swift` は DeviceCheck を import する唯一のファイル**、**`KeychainCredentialStore.swift` は Security を import する唯一のファイル**。接続先と開発用の合言葉は `Secrets.xcconfig` で設定する(`Secrets.xcconfig.example` を参照)。
 - **`ViewModels/`** — `@MainActor @Observable final class`(Observation フレームワーク)。`ObservableObject` / `@Published` は使わない。
 - **`Views/`** / **`Views/Components/`** — SwiftUI ビュー。複数箇所で再利用する部品は `Components/` に分離する。
 

@@ -31,6 +31,8 @@
    cd /Users/taigaito/ExportSchedule/server && npx wrangler secret put DEV_ATTESTATION_SECRET --env staging
    ```
 
+5. シミュレーターで使う場合は、同じ合言葉を `ios/Secrets.xcconfig` の `ROOM_DEV_ATTESTATION_SECRET[config=Debug]` にも書く(このファイルはコミットされない)。`//` を含まない文字列にする。
+
 初回の公開では、`workers.dev` のサブドメイン名を決めるように求められることがある。
 
 ## 2. App ID の設定
